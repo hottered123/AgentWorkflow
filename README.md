@@ -506,7 +506,18 @@ Projekat koristi model **Kimi** preko OpenAI-kompatibilnog API-ja (`https://api.
 2. Ključ upiši u `.env` kao `LLM_KIMI_API_KEY`
 3. Model biraš sa `LLM_MODEL` (npr. `kimi-for-coding`, `k3`, `k3.1-pro`, `kimi-for-coding-highspeed`)
 
-> Upotreba API-ja se naplaćuje / troši kvotu pretplate. Proveri uslove svog plana: neki planovi su ograničeni na određene alate.
+> [!CAUTION]
+> ## KIMI API SE NAPLAĆUJE
+>
+> **Svaki poziv modela troši novac ili kvotu tvoje Kimi pretplate.** Pre korišćenja obavezno proveri cene i uslove svog plana.
+>
+> - **Jedan zadatak = mnogo poziva.** Classifier pravi jedan poziv, a CodingAgent do **20 poziva** po zadatku. Svaki poziv šalje ceo dosadašnji razgovor, pa troškovi rastu sa dužinom zadatka.
+> - **GitHub servis troši sam od sebe.** Dok radi, svaki `/agent` u issue-u ili komentaru, kao i svaki label `agent`, pokreće plaćene pozive bez dodatne potvrde.
+> - **Skuplji modeli koštaju više.** `k3.1-pro-highspeed` se, na primer, naplaćuje duplo. Model biraš sa `LLM_MODEL` u `.env`.
+> - **Čuvaj ključ.** Ko ima tvoj `LLM_KIMI_API_KEY`, troši tvoj novac. Ključ drži samo u `.env` i nikad ga ne objavljuj. Ako je procureo, odmah ga zameni novim.
+> - **Proveri uslove plana.** Neki planovi (npr. „coding“ pretplate) dozvoljavaju korišćenje samo u određenim alatima.
+>
+> Prati potrošnju u Kimi konzoli i ugasi GitHub servis (**Ctrl+C**) kada ga ne koristiš.
 
 ---
 
