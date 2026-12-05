@@ -1037,27 +1037,3 @@ OpenHands je platforma koja se ponaša kao pravi developer — može da menja fa
 **Razlike:** mnogo širi scope (web browsing, API pozivi), sandbox okruženje (Docker), kompleksniji UI.
 
 ---
-
-## **18. Spisak screenshot-ova za demonstraciju**
-
-Slike se čuvaju u `docs/screenshots/`. Kada napraviš sliku, sačuvaj je pod navedenim imenom i zameni odgovarajući blok `📸 [SCREENSHOT ...]` linijom iz komentara ispod njega (npr. `![CLI ćaskanje](docs/screenshots/12-cli-chat.png)`).
-
-| # | Fajl | Šta prikazati |
-|---|---|---|
-| 00 | `00-hero.png` | naslovna slika: issue sa `/agent` → PR agenta |
-| 01 | `01-pregled.png` | CLI sesija i GitHub PR jedno pored drugog |
-| 10 | `10-github-token.png` | permisije fine-grained tokena |
-| 11 | `11-cli-start.png` | pokretanje CLI-ja i unos putanje |
-| 12 | `12-cli-chat.png` | CLI: ćaskanje (`[💬 ćaskanje]`) |
-| 13 | `13-cli-feature.png` | CLI: nova funkcionalnost sa `[exec]` komandama i izveštajem |
-| 14 | `14-cli-question.png` | CLI: pitanje o kodu (bez izmena) |
-| 15 | `15-cli-bug.png` | CLI: popravka buga (reprodukcija → uzrok → popravka) |
-| 20 | `20-service-start.png` | pokrenut GitHub servis sa spiskom `Watching ...` |
-| 21 | `21-issue-trigger.png` | nov issue sa `/agent` |
-| 22 | `22-eyes-reaction.png` | 👀 reakcija na issue-u |
-| 23 | `23-service-log.png` | log servisa tokom rada na zadatku |
-| 24 | `24-github-question.png` | komentar „❓ Odgovor“ na pitanje |
-| 25 | `25-github-bug-pr.png` | PR „🐛 fix: ...“ |
-| 26 | `26-github-feature-pr.png` | PR „✨ feat: ...“ i komentar agenta |
-| 27 | `27-github-pr-followup.png` | `/agent` komentar u PR-u i novi commit |
-| 30 | `30-log-file.png` | `logs/agentic_workflow.log` sa procenama |
