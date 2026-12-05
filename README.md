@@ -3,9 +3,7 @@ __Repozitorijum namenjen za čuvanje materijala i dokumentacije potrebne za razv
 
 ## Tutorijal: Razvoj aplikacije sa više agenata koja samostalno rešava programerske zadatke — iz terminala i direktno sa GitHub-a
 
-> 📸 **[SCREENSHOT — naslovna slika]** Kolaž: issue na GitHub-u sa `/agent ...` → PR koji je agent otvorio.
-> Fajl: `docs/screenshots/00-hero.png`
-<!-- Zameni blok iznad sa: ![AgenticWorkflow](docs/screenshots/00-hero.png) -->
+![AgenticWorkflow](docs/screenshots/00-hero.png)
 
 ---
 
@@ -533,9 +531,7 @@ Servis koristi **fine-grained personal access token** tvog naloga — poseban bo
 
 5. **Generate token** → odmah kopiraj (prikazuje se samo jednom) i upiši u `.env` kao `GITHUB_TOKEN`
 
-> 📸 **[SCREENSHOT — permisije tokena]** Stranica fine-grained tokena sa Contents / Issues / Pull requests = Read and write.
-> Fajl: `docs/screenshots/10-github-token.png`
-<!-- Zameni blok iznad sa: ![GitHub token](docs/screenshots/10-github-token.png) -->
+![GitHub token](docs/screenshots/10-github-token.png)
 
 ---
 
@@ -663,8 +659,7 @@ Agent: Zdravo! 😊 Hvala na pitanju, dobro sam! Kako si ti?
 2. `AgentRouter` ga šalje `ConversationalAgent`-u
 3. Model odgovara slobodnim tekstom, bez alata
 
-> 📸 **[SCREENSHOT — CLI ćaskanje]** Fajl: `docs/screenshots/12-cli-chat.png`
-<!-- Zameni blok iznad sa: ![CLI ćaskanje](docs/screenshots/12-cli-chat.png) -->
+![CLI ćaskanje](docs/screenshots/12-cli-chat.png)
 
 ---
 
@@ -798,9 +793,7 @@ Ništa drugo nije obavezno — mod (odgovor ili PR) agent bira sam.
 | label `agent` na bilo kom (i starom) issue-u | isti issue drugi put — za novi zadatak napiši **novi komentar** |
 | korisnik iz `AGENT_ALLOWED_USERS` | bilo ko drugi |
 
-> 📸 **[SCREENSHOT — issue sa /agent]** Novi issue sa `/agent` u opisu.
-> Fajl: `docs/screenshots/21-issue-trigger.png`
-<!-- Zameni blok iznad sa: ![Issue](docs/screenshots/21-issue-trigger.png) -->
+![Issue](docs/screenshots/21-issue-trigger.png)
 
 ---
 
@@ -862,9 +855,7 @@ na svakih 30s, za svaki praćeni repo:
   greška bilo gde → komentar sa greškom 😕
 ```
 
-> 📸 **[SCREENSHOT — 👀 reakcija]** Issue odmah posle preuzimanja zadatka.
-> Fajl: `docs/screenshots/22-eyes-reaction.png`
-<!-- Zameni blok iznad sa: ![Reakcija](docs/screenshots/22-eyes-reaction.png) -->
+![Reakcija](docs/screenshots/22-eyes-reaction.png)
 
 ---
 
@@ -877,9 +868,7 @@ Body:  /agent Objasni mi kako radi login u ovom projektu i gde se čuva lozinka.
 
 Rezultat: komentar **„🤖 Agent: ❓ Odgovor“** sa objašnjenjem, delovima koda i putanjama fajlova. **Nema grane ni PR-a.**
 
-> 📸 **[SCREENSHOT — odgovor na pitanje]** Issue sa komentarom „❓ Odgovor“.
-> Fajl: `docs/screenshots/24-github-question.png`
-<!-- Zameni blok iznad sa: ![Pitanje](docs/screenshots/24-github-question.png) -->
+![Pitanje](docs/screenshots/24-github-question.png)
 
 ---
 
