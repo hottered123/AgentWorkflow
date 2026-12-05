@@ -1,6 +1,8 @@
 # Napredni-SWE  
 __Repozitorijum namenjen za čuvanje materijala i dokumentacije potrebne za razvoj i razumevanje aplikacije zasnovane na više inteligentnih agenata__  
 
+> 📄 **What is inside of this project?** — kratak pregled sadržaja repozitorijuma na engleskom jeziku (šta se nalazi u svakom fajlu i folderu) nalazi se u [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
+
 ## Tutorijal: Razvoj aplikacije sa više agenata za obradu zahteva i generisanje odgovora  
 
 ## **1. O samom README.md fajlu**  
