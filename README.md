@@ -1,7 +1,7 @@
-# Napredni-SWE — AgenticWorkflow
+# Napredni-SWE: AgenticWorkflow
 __Repozitorijum namenjen za čuvanje materijala i dokumentacije potrebne za razvoj i razumevanje aplikacije zasnovane na više inteligentnih agenata__
 
-## Tutorijal: Razvoj aplikacije sa više agenata koja samostalno rešava programerske zadatke — iz terminala i direktno sa GitHub-a
+## Tutorijal: Razvoj aplikacije sa više agenata koja samostalno rešava programerske zadatke, iz terminala i direktno sa GitHub-a
 
 ![AgenticWorkflow](docs/screenshots/00-hero.png)
 
@@ -19,8 +19,8 @@ __Repozitorijum namenjen za čuvanje materijala i dokumentacije potrebne za razv
 8. [Arhitektura sistema](#8-arhitektura-sistema)
 9. [Komponente](#9-komponente)
 10. [Pokretanje sistema](#10-pokretanje-sistema)
-11. [Režim 1 — CLI (terminal)](#11-režim-1--cli-terminal)
-12. [Režim 2 — GitHub servis (issue → odgovor ili Pull Request)](#12-režim-2--github-servis-issue--odgovor-ili-pull-request)
+11. [Režim 1: CLI (terminal)](#11-režim-1-cli-terminal)
+12. [Režim 2: GitHub servis (issue → odgovor ili Pull Request)](#12-režim-2-github-servis-issue--odgovor-ili-pull-request)
 13. [Bezbednost](#13-bezbednost)
 14. [Logovanje](#14-logovanje)
 15. [Rešavanje problema](#15-rešavanje-problema)
@@ -35,7 +35,7 @@ __Repozitorijum namenjen za čuvanje materijala i dokumentacije potrebne za razv
 Ovaj fajl služi kao uvod i vodič kroz projekat koji implementira sistem zasnovan na više agenata. Glavni cilj je da se:
 - Ukaže na prednosti korišćenja više specijalizovanih agenata unutar jedne aplikacije.
 - Prikaže kako sistem samostalno prepoznaje različite tipove zahteva (ćaskanje, pitanje o kodu, prijava buga, nova funkcionalnost) i za svaki bira odgovarajući način rada.
-- Objasni osnovna arhitektura i način rada sistema — od zahteva u terminalu ili na GitHub-u do odgovora, popravke ili Pull Request-a.
+- Objasni osnovna arhitektura i način rada sistema: od zahteva u terminalu ili na GitHub-u do odgovora, popravke ili Pull Request-a.
 
 Ovaj tutorijal će vas postepeno uvesti u koncepte dizajna sistema, komunikacije između agenata i organizacije logike potrebne za izgradnju fleksibilne i proširive aplikacije.
 
@@ -43,13 +43,13 @@ Ovaj tutorijal će vas postepeno uvesti u koncepte dizajna sistema, komunikacije
 
 Sistem sa više agenata predstavlja softversku arhitekturu u kojoj više specijalizovanih komponenti (agenata) sarađuje kako bi obradilo korisnički zahtev i generisalo što kvalitetniji odgovor. Svaki agent ima jasno definisanu ulogu i odgovornost, što omogućava efikasniju obradu složenih zadataka u poređenju sa jednim centralizovanim sistemom.
 
-Ovakav pristup omogućava podelu posla na manje celine, gde svaki agent rešava određeni problem — na primer, jedan agent procenjuje šta korisnik zapravo traži, drugi ćaska sa korisnikom, a treći piše, pokreće i testira kod.
+Ovakav pristup omogućava podelu posla na manje celine, gde svaki agent rešava određeni problem: na primer, jedan agent procenjuje šta korisnik zapravo traži, drugi ćaska sa korisnikom, a treći piše, pokreće i testira kod.
 
 ### **Istorija i koncept**
 
 Ideja sistema sa više agenata potiče iz oblasti distribuiranih sistema i veštačke inteligencije. Kroz razvoj softverskog inženjerstva, pojavila se potreba za sistemima koji mogu paralelno da obrađuju zadatke, budu fleksibilni i lako proširivi.
 
-Sa pojavom velikih jezičkih modela (LLM) koji umeju da pozivaju alate (*tool calling*), agenti više ne samo da odgovaraju tekstom — oni mogu da čitaju i pišu fajlove, pokreću programe, čitaju rezultate i na osnovu njih odlučuju o sledećem koraku.
+Sa pojavom velikih jezičkih modela (LLM) koji umeju da pozivaju alate (*tool calling*), agenti više ne samo da odgovaraju tekstom: oni mogu da čitaju i pišu fajlove, pokreću programe, čitaju rezultate i na osnovu njih odlučuju o sledećem koraku.
 
 Ovaj pristup je postao posebno značajan jer omogućava:
 - bolju organizaciju kompleksnih sistema
@@ -65,7 +65,7 @@ U ovom projektu:
 1. **Classifier** prima zahtev i samostalno procenjuje *šta* korisnik traži (ćaskanje, pitanje, bug, feature).
 2. **Router** (ili GitHub servis) na osnovu procene bira agenta i uputstva za rad.
 3. **Conversational agent** odgovara na ćaskanje, a **Coding agent** čita kod, menja ga, pokreće testove i na kraju podnosi izveštaj.
-4. Rezultat se vraća korisniku — u terminalu, kao komentar na GitHub-u ili kao Pull Request.
+4. Rezultat se vraća korisniku: u terminalu, kao komentar na GitHub-u ili kao Pull Request.
 
 Ovakva arhitektura omogućava fleksibilnost i lako dodavanje novih funkcionalnosti bez potrebe za izmenom celog sistema.
 
@@ -88,7 +88,7 @@ Jedan monolitni sistem teško može efikasno da obrađuje različite tipove zaht
 Sistemi zasnovani na ključnim rečima ne razumeju prirodan jezik (naročito srpski). Ovde zahtev procenjuje LLM, koji razume *smisao*, a ne pojedinačne reči.
 
 - **Izmene bez kontrole**
-Agent nikada ne menja `main` granu direktno — sve izmene stižu kao Pull Request koji čovek pregleda i odobri.
+Agent nikada ne menja `main` granu direktno: sve izmene stižu kao Pull Request koji čovek pregleda i odobri.
 
 - **Loša organizacija koda**
 Veliki sistemi često postaju neuredni i teški za održavanje. Modularni pristup kroz agente donosi jasnu strukturu i odgovornosti.
@@ -100,12 +100,12 @@ Lakše je identifikovati problem kada je sistem podeljen na manje, izolovane kom
 
 Za razliku od kompleksnih sistema, ovde je fokus na dobroj organizaciji i jasnoj podeli odgovornosti između agenata.
 
-1. **Definišite cilj sistema** – šta treba da radi i koje probleme rešava.
-2. **Podelite sistem na agente** – svaki agent ima svoju ulogu (procena zahteva, razgovor, rad nad kodom).
-3. **Definišite komunikaciju** – kako agenti razmenjuju podatke i redosled izvršavanja.
-4. **Dajte agentima alate** – čitanje/pisanje fajlova, pokretanje komandi, završni izveštaj.
-5. **Povežite agente sa okruženjem** – terminal (CLI) i GitHub (issue → PR).
-6. **Testirajte, logujte i unapređujte** – proverite rad i pratite odluke agenata kroz log.
+1. **Definišite cilj sistema**: šta treba da radi i koje probleme rešava.
+2. **Podelite sistem na agente**: svaki agent ima svoju ulogu (procena zahteva, razgovor, rad nad kodom).
+3. **Definišite komunikaciju**: kako agenti razmenjuju podatke i redosled izvršavanja.
+4. **Dajte agentima alate**: čitanje/pisanje fajlova, pokretanje komandi, završni izveštaj.
+5. **Povežite agente sa okruženjem**: terminal (CLI) i GitHub (issue → PR).
+6. **Testirajte, logujte i unapređujte**: proverite rad i pratite odluke agenata kroz log.
 
 ---
 
@@ -122,13 +122,13 @@ Sistem radi u **dva režima**:
 
 U oba režima sistem automatski:
 
-1. **Proceni vrstu zahteva** — ćaskanje, pitanje o projektu, bug ili nova funkcionalnost (bez ključnih reči).
+1. **Proceni vrstu zahteva**: ćaskanje, pitanje o projektu, bug ili nova funkcionalnost (bez ključnih reči).
 2. **Izabere agenta i uputstva** za tu vrstu zahteva.
 3. **Analizira projekat** i izvršava potrebne operacije (čitanje/pisanje fajlova, pokretanje programa i testova).
-4. **Proveri svoj rad** — pokrene kod i testove i pročita rezultat.
-5. **Vrati detaljan izveštaj** — šta je urađeno, koji fajlovi su menjani, koje komande su pokrenute.
+4. **Proveri svoj rad**: pokrene kod i testove i pročita rezultat.
+5. **Vrati detaljan izveštaj**: šta je urađeno, koji fajlovi su menjani, koje komande su pokrenute.
 
-> 📸 **[SCREENSHOT — pregled oba režima]** Levo terminal sa CLI sesijom, desno GitHub PR koji je agent otvorio.
+> **[SCREENSHOT: pregled oba režima]** Levo terminal sa CLI sesijom, desno GitHub PR koji je agent otvorio.
 > Fajl: `docs/screenshots/01-pregled.png`
 <!-- Zameni blok iznad sa: ![Pregled](docs/screenshots/01-pregled.png) -->
 
@@ -138,19 +138,19 @@ U oba režima sistem automatski:
 
 | Mogućnost | Opis |
 |---|---|
-| 🧠 **Autonomna procena zahteva** | `TaskClassifier` (Kimi) sam odlučuje da li je zahtev ćaskanje, pitanje, bug ili feature — na srpskom, engleskom ili bilo kom jeziku. |
-| 💬 **Ćaskanje** | Prijateljski odgovori na srpskom, bez diranja koda. |
-| ❓ **Pitanja o kodu** | Agent pročita (i po potrebi pokrene) kod i odgovori — **bez ikakvih izmena**. |
-| 🐛 **Popravka bugova** | Reprodukuje grešku → nađe uzrok → minimalna popravka → regresioni test → ponovno testiranje. |
-| ✨ **Nove funkcionalnosti** | Implementira u stilu postojećeg projekta, dodaje testove i pokreće ih. |
-| 🐙 **GitHub integracija** | `/agent ...` u issue-u ili komentaru → komentar sa odgovorom ili Pull Request. |
-| 🌿 **Standardne grane i commit-ovi** | `fix/issue-N-...` + `fix: ...`, `feature/issue-N-...` + `feat: ...` (Conventional Commits). |
-| 🔁 **Izmene u postojećem PR-u** | `/agent ...` u komentaru na PR-u dodaje commit u isti PR. |
-| 📦 **Svi repoi odjednom** | `AGENT_REPOS="vlasnik/*"` — servis sam pronalazi sve repoe i nove uključuje automatski. |
-| 🐍 **Izolovan Python (venv)** | Sve komande rade u virtuelnom okruženju — `pip install` nikad ne ide u sistemski Python. |
-| 🧪 **Testiranje aplikacije** | Agent pokreće programe, šalje im ulaz (`stdin`), čita `stdout`/`stderr`/kod izlaska, uz timeout. |
-| 📝 **Logovanje** | Svaka procena i akcija se beleži u konzolu i u `logs/agentic_workflow.log`. |
-| 🔒 **Zaštite** | Samo dozvoljeni korisnici, nikad direktno na `main`, token se ne upisuje nigde, jedan servis u isto vreme. |
+| **Autonomna procena zahteva** | `TaskClassifier` (Kimi) sam odlučuje da li je zahtev ćaskanje, pitanje, bug ili feature: na srpskom, engleskom ili bilo kom jeziku. |
+| **Ćaskanje** | Prijateljski odgovori na srpskom, bez diranja koda. |
+| **Pitanja o kodu** | Agent pročita (i po potrebi pokrene) kod i odgovori: **bez ikakvih izmena**. |
+| **Popravka bugova** | Reprodukuje grešku → nađe uzrok → minimalna popravka → regresioni test → ponovno testiranje. |
+| **Nove funkcionalnosti** | Implementira u stilu postojećeg projekta, dodaje testove i pokreće ih. |
+| **GitHub integracija** | `/agent ...` u issue-u ili komentaru → komentar sa odgovorom ili Pull Request. |
+| **Standardne grane i commit-ovi** | `fix/issue-N-...` + `fix: ...`, `feature/issue-N-...` + `feat: ...` (Conventional Commits). |
+| **Izmene u postojećem PR-u** | `/agent ...` u komentaru na PR-u dodaje commit u isti PR. |
+| **Svi repoi odjednom** | `AGENT_REPOS="vlasnik/*"`: servis sam pronalazi sve repoe i nove uključuje automatski. |
+| **Izolovan Python (venv)** | Sve komande rade u virtuelnom okruženju: `pip install` nikad ne ide u sistemski Python. |
+| **Testiranje aplikacije** | Agent pokreće programe, šalje im ulaz (`stdin`), čita `stdout`/`stderr`/kod izlaska, uz timeout. |
+| **Logovanje** | Svaka procena i akcija se beleži u konzolu i u `logs/agentic_workflow.log`. |
+| **Zaštite** | Samo dozvoljeni korisnici, nikad direktno na `main`, token se ne upisuje nigde, jedan servis u isto vreme. |
 
 ---
 
@@ -210,12 +210,12 @@ AgenticWorkflow/
    (/agent u issue-u) ──►│  polling na 30s            │
                          └────────────────────────────┘
 
-   Procena            Agent                   Rezultat (CLI)          Rezultat (GitHub)
-   ─────────────────────────────────────────────────────────────────────────────────────
-   💬 chat      →  ConversationalAgent   →  odgovor u terminalu   →  komentar ❤️
-   ❓ question  →  CodingAgent (čita)    →  odgovor + izveštaj    →  komentar „❓ Odgovor“ 👍
-   🐛 bug       →  CodingAgent (menja)   →  popravka + izveštaj   →  fix/… grana + PR 🐛 🚀
-   ✨ feature   →  CodingAgent (menja)   →  kod + izveštaj        →  feature/… grana + PR ✨ 🚀
+   Procena      Agent                    Rezultat (CLI)          Rezultat (GitHub)
+   ─────────────────────────────────────────────────────────────────────────────────
+   chat      →  ConversationalAgent   →  odgovor u terminalu   →  komentar
+   question  →  CodingAgent (čita)    →  odgovor + izveštaj    →  komentar „Odgovor“
+   bug       →  CodingAgent (menja)   →  popravka + izveštaj   →  fix/... grana + PR
+   feature   →  CodingAgent (menja)   →  kod + izveštaj        →  feature/... grana + PR
 
    CodingAgent
      ├── ProjectTools    read_file, write_file, exec_command (venv, stdin, timeout)
@@ -234,7 +234,7 @@ AgenticWorkflow/
 Zajednička osnova svih agenata. Šalje poruke modelu preko **LiteLLM**-a. Kimi API je kompatibilan sa OpenAI API-jem, pa se model poziva kao `openai/kimi-for-coding` na adresi iz `.env` (`LLM_KIMI_API_URL`).
 
 - Podržava **običan** režim (čeka ceo odgovor) i **streaming** (ispisuje tekst dok stiže i sklapa pozive alata iz delova).
-- Kimi je *reasoning* model — njegovo razmišljanje (`reasoning_content`) se vraća nazad uz svaku poruku sa pozivom alata, jer ga API inače odbija.
+- Kimi je *reasoning* model: njegovo razmišljanje (`reasoning_content`) se vraća nazad uz svaku poruku sa pozivom alata, jer ga API inače odbija.
 
 ---
 
@@ -246,13 +246,13 @@ Mali, poseban poziv modelu koji se izvršava **pre** glavnog agenta. Jedini posa
 
 | Vrsta | Kada | Primeri |
 |---|---|---|
-| 💬 `chat` | pozdrav, zahvalnica, opšte pitanje koje ne zahteva kod projekta | „Zdravo!“, „hvala“, „šta je rekurzija?“ |
-| ❓ `question` | informacija o **ovom** projektu — objašnjenje, review, savet | „šta radi divide?“, „da li je ovo bezbedno?“ |
-| 🐛 `bug` | nešto postojeće ne radi ili radi pogrešno | „divide(5,0) ruši program“, „vraća 5 umesto 4“ |
-| ✨ `feature` | nešto novo treba napraviti, dodati, refaktorisati | „napravi login“, „dodaj export u CSV“ |
+| `chat` | pozdrav, zahvalnica, opšte pitanje koje ne zahteva kod projekta | „Zdravo!“, „hvala“, „šta je rekurzija?“ |
+| `question` | informacija o **ovom** projektu: objašnjenje, review, savet | „šta radi divide?“, „da li je ovo bezbedno?“ |
+| `bug` | nešto postojeće ne radi ili radi pogrešno | „divide(5,0) ruši program“, „vraća 5 umesto 4“ |
+| `feature` | nešto novo treba napraviti, dodati, refaktorisati | „napravi login“, „dodaj export u CSV“ |
 
 **Kako odlučuje:**
-1. **GitHub labeli imaju prednost** — `question`, `bug`, `enhancement`/`feature` odmah određuju vrstu (bez poziva modelu).
+1. **GitHub labeli imaju prednost**: `question`, `bug`, `enhancement`/`feature` odmah određuju vrstu (bez poziva modelu).
 2. Inače pita **Kimi**, koji vraća JSON: `{"type": "bug", "reason": "..."}`.
 3. Ako odgovor nije jasan ili poziv ne uspe → **`question`** (jedina vrsta koja ništa ne menja u repou).
 
@@ -264,14 +264,14 @@ Svaka odluka se loguje (vidi [Logovanje](#14-logovanje)).
 
 **Fajl:** `agentic_workflow/agents/router.py`
 
-Koristi se u CLI režimu. **Ne koristi ključne reči** — svaki unos prvo proceni `TaskClassifier`, a router ga prosledi:
+Koristi se u CLI režimu. **Ne koristi ključne reči**: svaki unos prvo proceni `TaskClassifier`, a router ga prosledi:
 
 | Procena | Agent | Uputstva |
 |---|---|---|
-| 💬 ćaskanje | `ConversationalAgent` | slobodan odgovor |
-| ❓ pitanje o projektu | `CodingAgent` | čita i pokreće kod, ne menja fajlove, odgovor u rezimeu |
-| 🐛 bug | `CodingAgent` | reprodukuj → uzrok → minimalna popravka → regresioni test |
-| ✨ feature | `CodingAgent` | implementiraj i testiraj |
+| ćaskanje | `ConversationalAgent` | slobodan odgovor |
+| pitanje o projektu | `CodingAgent` | čita i pokreće kod, ne menja fajlove, odgovor u rezimeu |
+| bug | `CodingAgent` | reprodukuj → uzrok → minimalna popravka → regresioni test |
+| feature | `CodingAgent` | implementiraj i testiraj |
 
 ---
 
@@ -301,7 +301,7 @@ Centralna komponenta sistema. Nasleđuje `BaseAgent` i odgovorna je za:
 1. Inicijalizuje poruke sa system promptom, strukturom projekta i zadatkom
 2. U petlji poziva model (maksimalno **20 iteracija**)
 3. Ako model vrati pozive alata, izvršava ih i vraća rezultate modelu
-4. Ako alat pukne (fajl ne postoji, loši argumenti), greška se **vraća modelu** da pokuša drugačije — ceo rad se ne ruši
+4. Ako alat pukne (fajl ne postoji, loši argumenti), greška se **vraća modelu** da pokuša drugačije: ceo rad se ne ruši
 5. Kada model pozove `complete_task`, petlja se završava i vraća se izveštaj
 6. Ako model ne pozove nijedan alat, agent ga podseti da mora da pozove `complete_task`
 
@@ -314,7 +314,7 @@ Centralna komponenta sistema. Nasleđuje `BaseAgent` i odgovorna je za:
 Lagan agent namenjen za slobodan razgovor. Nasleđuje `BaseAgent` i ne koristi alate.
 
 - Ne izvršava nikakve operacije nad projektom
-- Nema petlju ni pozive alata — radi u jednom pozivu ka modelu
+- Nema petlju ni pozive alata: radi u jednom pozivu ka modelu
 - Komunicira na **srpskom jeziku** i može koristiti emoji-je
 
 **Primer interakcije:**
@@ -374,7 +374,7 @@ A requirements.txt could be added later to pin the pytest dependency.
 
 **Fajl:** `agentic_workflow/tools/definitions.py` (izvršavanje: `agentic_workflow/tools/project_tools.py`)
 
-Model ne menja fajlove sam — on kaže „pozovi alat X sa ovim argumentima“, a Python kod to izvrši i vrati mu rezultat (*tool calling*).
+Model ne menja fajlove sam: on kaže „pozovi alat X sa ovim argumentima“, a Python kod to izvrši i vrati mu rezultat (*tool calling*).
 
 #### `read_file`
 Čita sadržaj fajla. Dozvoljeno samo unutar `project_root`, nikad u `.git` folderu.
@@ -400,14 +400,14 @@ Pokreće komandu u folderu projekta i vraća `stdout`, `stderr` i `returncode`. 
 | Argument | Opis |
 |---|---|
 | `command` | komanda (`python app.py`, `pytest`, `npm test`, `dir`, ...) |
-| `input` | opciono — tekst koji se šalje programu na `stdin` (npr. odgovori na `input()`) |
-| `timeout` | opciono — sekunde do prekida (podrazumevano 300, najviše 1800) |
+| `input` | opciono: tekst koji se šalje programu na `stdin` (npr. odgovori na `input()`) |
+| `timeout` | opciono: sekunde do prekida (podrazumevano 300, najviše 1800) |
 
-- Sve komande rade u **virtuelnom okruženju projekta** — `python`, `pip` i `pytest` automatski pokazuju na venv, pa `pip install` nikad ne ide u sistemski Python. U CLI režimu to je `.venv` projekta (pravi se pri prvoj komandi ako ne postoji), a u GitHub režimu poseban venv za svaki zadatak koji se briše na kraju.
+- Sve komande rade u **virtuelnom okruženju projekta**: `python`, `pip` i `pytest` automatski pokazuju na venv, pa `pip install` nikad ne ide u sistemski Python. U CLI režimu to je `.venv` projekta (pravi se pri prvoj komandi ako ne postoji), a u GitHub režimu poseban venv za svaki zadatak koji se briše na kraju.
 - Kada istekne timeout, gasi se **ceo stablo procesa** (i programi koje je komanda pokrenula), pa beskonačna petlja ili pokrenut server ne mogu da zaglave agenta.
 - Izlaz se skraćuje na poslednjih 20.000 znakova da ne pretrpa model.
 
-> ⚠️ **Napomena:** Za pisanje sadržaja u fajl agent uvek koristi `write_file`, a ne `exec_command`.
+> **Napomena:** Za pisanje sadržaja u fajl agent uvek koristi `write_file`, a ne `exec_command`.
 
 #### `complete_task`
 Poziva se kada je zadatak **u potpunosti završen**. Bez ovog poziva agent ne završava rad.
@@ -444,9 +444,9 @@ Poziva se kada je zadatak **u potpunosti završen**. Bez ovog poziva agent ne za
 
 | Vrsta | Uputstvo agentu |
 |---|---|
-| ❓ pitanje | ne menjaj fajlove; pročitaj i po potrebi pokreni kod; ceo odgovor (na jeziku pitanja, u Markdown-u) stavi u `summary` |
-| 🐛 bug | 1) reprodukuj, 2) nađi uzrok, 3) minimalna popravka, 4) regresioni test, 5) ponovo pokreni testove |
-| ✨ feature | implementiraj u stilu projekta, dodaj testove, pokreni ih i popravi greške |
+| pitanje | ne menjaj fajlove; pročitaj i po potrebi pokreni kod; ceo odgovor (na jeziku pitanja, u Markdown-u) stavi u `summary` |
+| bug | 1) reprodukuj, 2) nađi uzrok, 3) minimalna popravka, 4) regresioni test, 5) ponovo pokreni testove |
+| feature | implementiraj u stilu projekta, dodaj testove, pokreni ih i popravi greške |
 
 ---
 
@@ -460,7 +460,7 @@ Poziva se kada je zadatak **u potpunosti završen**. Bez ovog poziva agent ne za
 | `client.py` | GitHub REST API: issue-i, komentari, reakcije, PR-ovi, labeli, spisak repoa; automatski ponavlja zahteve za čitanje kad GitHub prekine konekciju i prati limit zahteva |
 | `git_ops.py` | clone u temp folder, grana, commit, push; token ide **samo kroz HTTP header** i nikad se ne upisuje u `.git/config` ni u log |
 
-Detaljan opis rada je u [Režim 2 — GitHub servis](#12-režim-2--github-servis-issue--odgovor-ili-pull-request).
+Detaljan opis rada je u [Režim 2: GitHub servis](#12-režim-2-github-servis-issue--odgovor-ili-pull-request).
 
 ---
 
@@ -479,10 +479,10 @@ python3 --version
 ```
 
 Ako Python nije instaliran:
-- **Windows** — preuzmi sa [python.org/downloads](https://www.python.org/downloads/) i tokom instalacije obavezno čekiraj **"Add Python to PATH"**
-- **Linux (Debian/Ubuntu)** — `sudo apt update && sudo apt install python3 python3-pip python3-venv`
-- **Linux (Fedora/RHEL)** — `sudo dnf install python3 python3-pip`
-- **macOS** — `brew install python3` (zahteva [Homebrew](https://brew.sh/))
+- **Windows**: preuzmi sa [python.org/downloads](https://www.python.org/downloads/) i tokom instalacije obavezno čekiraj **"Add Python to PATH"**
+- **Linux (Debian/Ubuntu)**: `sudo apt update && sudo apt install python3 python3-pip python3-venv`
+- **Linux (Fedora/RHEL)**: `sudo dnf install python3 python3-pip`
+- **macOS**: `brew install python3` (zahteva [Homebrew](https://brew.sh/))
 
 ---
 
@@ -495,9 +495,9 @@ git --version
 ```
 
 Ako Git nije instaliran:
-- **Windows** — preuzmi sa [git-scm.com](https://git-scm.com/downloads)
-- **Linux** — `sudo apt install git` / `sudo dnf install git`
-- **macOS** — `brew install git`
+- **Windows**: preuzmi sa [git-scm.com](https://git-scm.com/downloads)
+- **Linux**: `sudo apt install git` / `sudo dnf install git`
+- **macOS**: `brew install git`
 
 ---
 
@@ -509,13 +509,13 @@ Projekat koristi model **Kimi** preko OpenAI-kompatibilnog API-ja (`https://api.
 2. Ključ upiši u `.env` kao `LLM_KIMI_API_KEY`
 3. Model biraš sa `LLM_MODEL` (npr. `kimi-for-coding`, `k3`, `k3.1-pro`, `kimi-for-coding-highspeed`)
 
-> ⚠️ Upotreba API-ja se naplaćuje / troši kvotu pretplate. Proveri uslove svog plana — neki planovi su ograničeni na određene alate.
+> Upotreba API-ja se naplaćuje / troši kvotu pretplate. Proveri uslove svog plana: neki planovi su ograničeni na određene alate.
 
 ---
 
 #### GitHub token (samo za GitHub servis)
 
-Servis koristi **fine-grained personal access token** tvog naloga — poseban bot nalog nije potreban.
+Servis koristi **fine-grained personal access token** tvog naloga: poseban bot nalog nije potreban.
 
 1. Otvori **[github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens)** → **Generate new token**
 2. **Token name:** npr. `coding-agent`, **Expiration:** npr. 90 dana, **Resource owner:** tvoj nalog
@@ -557,7 +557,7 @@ pip install -r requirements.txt
 Copy-Item .example.env .env   # pa upiši svoje ključeve u .env
 ```
 
-> ⚠️ Na Windowsu, ako dobijete grešku `execution of scripts is disabled`, pokrenite sledeće u PowerShell-u:
+> Na Windowsu, ako dobijete grešku `execution of scripts is disabled`, pokrenite sledeće u PowerShell-u:
 > ```powershell
 > Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 > ```
@@ -581,7 +581,7 @@ Copy-Item .example.env .env   # pa upiši svoje ključeve u .env
 | `AGENT_ALLOWED_COMMANDS` | *(prazno)* | opciono: dozvoljene komande; prazno = sve komande dozvoljene |
 | `LOG_LEVEL` | `INFO` | nivo logovanja u konzoli (`DEBUG` za više detalja) |
 
-> 🔐 `.env` je u `.gitignore` i **nikad ne ide na GitHub**. Ključeve nikad ne lepi u chat, issue ili commit.
+> `.env` je u `.gitignore` i **nikad ne ide na GitHub**. Ključeve nikad ne lepi u chat, issue ili commit.
 
 ---
 
@@ -596,11 +596,11 @@ Očekivan ispis:
 Enter project root:
 ```
 
-Ako se pojavi greška vezana za pakete, proveri da li je venv aktivan — u terminalu treba da se vidi `(venv)` ispred prompta.
+Ako se pojavi greška vezana za pakete, proveri da li je venv aktivan: u terminalu treba da se vidi `(venv)` ispred prompta.
 
 ---
 
-## **11. Režim 1 — CLI (terminal)**
+## **11. Režim 1: CLI (terminal)**
 
 ### Pokretanje
 
@@ -642,7 +642,7 @@ cli.py
 
 ---
 
-### Use Case 1 — 💬 Ćaskanje
+### Use Case 1: Ćaskanje
 
 **Trigger:** classifier proceni da je unos pozdrav, zahvalnica ili opšte pitanje koje ne zahteva kod projekta.
 
@@ -663,9 +663,9 @@ Agent: Zdravo! 😊 Hvala na pitanju, dobro sam! Kako si ti?
 
 ---
 
-### Use Case 2 — ✨ Nova funkcionalnost
+### Use Case 2: Nova funkcionalnost
 
-**Trigger:** classifier proceni da treba nešto napraviti ili dodati — **bez ključnih reči**, na bilo kom jeziku.
+**Trigger:** classifier proceni da treba nešto napraviti ili dodati: **bez ključnih reči**, na bilo kom jeziku.
 
 ```
 Ti: Napiši mi skriptu pozdrav.py koja pita za ime i ispiše 'Zdravo, <ime>!'
@@ -691,7 +691,7 @@ end-to-end with real input.
 
 ---
 
-### Use Case 3 — ❓ Pitanje o projektu
+### Use Case 3: Pitanje o projektu
 
 **Trigger:** classifier proceni da korisnik traži objašnjenje ili mišljenje o kodu projekta.
 
@@ -707,11 +707,11 @@ Skripta pita korisnika za ime i ispisuje pozdrav ... Ako ne uneseš ime,
 ispisuje se `Zdravo, !` ...
 ```
 
-Agent **ne menja nijedan fajl** — samo čita, po potrebi pokreće kod i odgovara.
+Agent **ne menja nijedan fajl**: samo čita, po potrebi pokreće kod i odgovara.
 
 ---
 
-### Use Case 4 — 🐛 Popravka buga
+### Use Case 4: Popravka buga
 
 **Trigger:** classifier proceni da nešto postojeće ne radi kako treba.
 
@@ -746,7 +746,7 @@ Podržane komande za izlaz: `exit`, `quit`, `izlaz`.
 
 ---
 
-## **12. Režim 2 — GitHub servis (issue → odgovor ili Pull Request)**
+## **12. Režim 2: GitHub servis (issue → odgovor ili Pull Request)**
 
 Servis radi na tvom računaru, prati tvoje GitHub repoe i reaguje kada napišeš `/agent ...` u issue-u ili komentaru. Za pitanja i ćaskanje odgovara **komentarom**, a za bugove i nove funkcionalnosti otvara **Pull Request**.
 
@@ -768,7 +768,7 @@ Očekivan ispis:
 ...
 ```
 
-Servis radi dok je prozor otvoren; zaustavlja se sa **Ctrl+C**. Može da radi **samo jedan** servis u isto vreme — drugi pokušaj odbija uz poruku `Servis već radi (PID ...)`.
+Servis radi dok je prozor otvoren; zaustavlja se sa **Ctrl+C**. Može da radi **samo jedan** servis u isto vreme: drugi pokušaj odbija uz poruku `Servis već radi (PID ...)`.
 
 ---
 
@@ -780,17 +780,17 @@ U **bilo kom praćenom repou** uradi jedno od sledećeg:
 |---|---|
 | **Nov issue** sa `/agent` u naslovu ili opisu | `Title: Deljenje nulom ruši program` / `Body: /agent divide(5, 0) baca ZeroDivisionError...` |
 | **Nov komentar** sa `/agent` na issue-u ili PR-u | `/agent dodaj i funkciju power(a, b)` |
-| **Label `agent`** na bilo kom issue-u | bez kucanja — desno *Labels → agent* |
+| **Label `agent`** na bilo kom issue-u | bez kucanja: desno *Labels → agent* |
 
-Ništa drugo nije obavezno — mod (odgovor ili PR) agent bira sam.
+Ništa drugo nije obavezno: mod (odgovor ili PR) agent bira sam.
 
 **Pravila:**
 
-| ✅ Okida | ❌ Ne okida |
+| Okida | Ne okida |
 |---|---|
-| `/agent dodaj login` (bilo gde u tekstu, velika/mala slova svejedno) | `ovo/agent ...` — mora biti zasebna reč |
+| `/agent dodaj login` (bilo gde u tekstu, velika/mala slova svejedno) | `ovo/agent ...`: mora biti zasebna reč |
 | nov issue ili nov komentar posle prvog pokretanja servisa | naknadna izmena starog issue-a (napiši komentar ili dodaj label) |
-| label `agent` na bilo kom (i starom) issue-u | isti issue drugi put — za novi zadatak napiši **novi komentar** |
+| label `agent` na bilo kom (i starom) issue-u | isti issue drugi put: za novi zadatak napiši **novi komentar** |
 | korisnik iz `AGENT_ALLOWED_USERS` | bilo ko drugi |
 
 ![Issue](docs/screenshots/21-issue-trigger.png)
@@ -799,22 +799,22 @@ Ništa drugo nije obavezno — mod (odgovor ili PR) agent bira sam.
 
 ### Vrste zadataka na GitHub-u
 
-| Vrsta | Šta agent radi | Rezultat na GitHub-u |
-|---|---|---|
-| 💬 **ćaskanje** | kratak odgovor, bez kloniranja repoa | komentar ❤️ |
-| ❓ **pitanje** | klonira repo, čita (i po potrebi pokreće) kod | komentar **„❓ Odgovor“** 👍 — **bez grane i PR-a** |
-| 🐛 **bug** | reprodukuje → uzrok → popravka → regresioni test | grana `fix/issue-N-naslov`, commit `fix: ...`, PR **🐛 fix: ...** 🚀 |
-| ✨ **feature** | implementira i testira | grana `feature/issue-N-naslov`, commit `feat: ...`, PR **✨ feat: ...** 🚀 |
+| Vrsta | Šta agent radi | Rezultat na GitHub-u | Reakcija agenta |
+|---|---|---|---|
+| **ćaskanje** | kratak odgovor, bez kloniranja repoa | komentar | ❤️ |
+| **pitanje** | klonira repo, čita (i po potrebi pokreće) kod | komentar „❓ Odgovor“, **bez grane i PR-a** | 👍 |
+| **bug** | reprodukuje → uzrok → popravka → regresioni test | grana `fix/issue-N-naslov`, commit `fix: ...`, PR „🐛 fix: ...“ | 🚀 |
+| **feature** | implementira i testira | grana `feature/issue-N-naslov`, commit `feat: ...`, PR „✨ feat: ...“ | 🚀 |
 
 **Nametanje vrste labelom** (kad ne želiš da agent procenjuje):
 
 | Label | Vrsta |
 |---|---|
-| `question` | ❓ pitanje |
-| `bug` | 🐛 bug |
-| `enhancement` ili `feature` | ✨ feature |
+| `question` | pitanje |
+| `bug` | bug |
+| `enhancement` ili `feature` | feature |
 
-> ⚠️ Label važi i za komentare na tom issue-u. Ako issue ima label `bug`, komentar `/agent šta radi ova funkcija?` biće obrađen kao bug.
+> Label važi i za komentare na tom issue-u. Ako issue ima label `bug`, komentar `/agent šta radi ova funkcija?` biće obrađen kao bug.
 
 **Komentar na PR-u koji je agent napravio:** pitanje dobija odgovor o kodu iz tog PR-a, a bug/feature zahtev dodaje **novi commit u isti PR**.
 
@@ -859,7 +859,7 @@ na svakih 30s, za svaki praćeni repo:
 
 ---
 
-### Use Case 5 — ❓ Pitanje na GitHub-u
+### Use Case 5: Pitanje na GitHub-u
 
 ```
 Title: Kako radi autentifikacija?
@@ -872,7 +872,7 @@ Rezultat: komentar **„🤖 Agent: ❓ Odgovor“** sa objašnjenjem, delovima 
 
 ---
 
-### Use Case 6 — 🐛 Bug na GitHub-u
+### Use Case 6: Bug na GitHub-u
 
 ```
 Title: Deljenje nulom ruši program
@@ -884,7 +884,7 @@ Rezultat: grana `fix/issue-N-deljenje-nulom-rusi-program`, PR **„🐛 fix: Del
 
 ---
 
-### Use Case 7 — ✨ Feature na GitHub-u
+### Use Case 7: Feature na GitHub-u
 
 ```
 Title: Napravi kalkulator
@@ -897,7 +897,7 @@ Rezultat (pravi test): za ~40 sekundi grana `feature/issue-N-napravi-kalkulator`
 
 ---
 
-### Use Case 8 — 🔁 Izmena u postojećem PR-u
+### Use Case 8: Izmena u postojećem PR-u
 
 U PR-u koji je agent napravio napiši komentar:
 
@@ -912,9 +912,9 @@ Rezultat: novi commit u **isti PR** i komentar „Dodao sam izmene u ovaj PR“.
 
 ### Ostale osobine servisa
 
-- **Svi repoi odjednom:** `AGENT_REPOS="vlasnik/*"` — servis sam pronađe sve repoe (preskače arhivirane, one bez issue-a i one gde token nema pravo pisanja) i na svakih 10 minuta uključuje nove.
+- **Svi repoi odjednom:** `AGENT_REPOS="vlasnik/*"`: servis sam pronađe sve repoe (preskače arhivirane, one bez issue-a i one gde token nema pravo pisanja) i na svakih 10 minuta uključuje nove.
 - **Label `agent`** servis sam napravi u svakom praćenom repou (to je ujedno provera da token ima pravo pisanja).
-- **Pamćenje** (`state/github_state.json`): vreme prvog pokretanja (stariji zadaci se ignorišu), poslednja provera po repou i obrađeni zadaci — posle restarta ništa se ne radi dvaput.
+- **Pamćenje** (`state/github_state.json`): vreme prvog pokretanja (stariji zadaci se ignorišu), poslednja provera po repou i obrađeni zadaci: posle restarta ništa se ne radi dvaput.
 - **Ne reaguje na sebe:** sve što agent napiše nosi skriveni marker `<!-- coding-agent -->`.
 - **Autor commit-ova** je vlasnik tokena, sa privatnom GitHub *noreply* email adresom.
 - **Limit GitHub API-ja** (5000 zahteva/sat) se prati; kad ostane manje od 100, servis pauzira do resetovanja. Preporuka: do ~20 repoa sa `AGENT_POLL_SECONDS=30`, za više povećaj na 60.
@@ -932,9 +932,9 @@ Rezultat: novi commit u **isti PR** i komentar „Dodao sam izmene u ovaj PR“.
 | Instalacije zagade računar | sve komande rade u venv-u; u GitHub režimu se venv briše posle zadatka |
 | Komanda se zaglavi | timeout + gašenje celog stabla procesa |
 | Curenje ključeva | ključevi su samo u `.env` (u `.gitignore`); token ide kroz HTTP header, ne upisuje se u `.git/config` ni u log |
-| Dva servisa rade istovremeno (dupli PR-ovi) | zaključavanje `state/service.lock` — drugi servis odbija da se pokrene |
+| Dva servisa rade istovremeno (dupli PR-ovi) | zaključavanje `state/service.lock`: drugi servis odbija da se pokrene |
 
-> ⚠️ **Važno:** agent izvršava komande **na tvom računaru**, ne u izolovanom kontejneru. Pravila opreznosti u system promptu su uputstvo modelu, a ne zatvor. Prava zaštita je: samo ti možeš da ga pokreneš, u GitHub režimu radi u privremenom klonu, i svaka izmena prolazi kroz PR koji ti pregledaš.
+> **Važno:** agent izvršava komande **na tvom računaru**, ne u izolovanom kontejneru. Pravila opreznosti u system promptu su uputstvo modelu, a ne zatvor. Prava zaštita je: samo ti možeš da ga pokreneš, u GitHub režimu radi u privremenom klonu, i svaka izmena prolazi kroz PR koji ti pregledaš.
 
 ---
 
@@ -971,7 +971,7 @@ Select-String "Task type:" logs\agentic_workflow.log
 LOG_LEVEL=DEBUG
 ```
 
-> 📸 **[SCREENSHOT — log fajl]** `logs/agentic_workflow.log` sa nekoliko procena.
+> **[SCREENSHOT: log fajl]** `logs/agentic_workflow.log` sa nekoliko procena.
 > Fajl: `docs/screenshots/30-log-file.png`
 <!-- Zameni blok iznad sa: ![Log](docs/screenshots/30-log-file.png) -->
 
@@ -994,7 +994,7 @@ LOG_LEVEL=DEBUG
 ## **16. Napomene i ograničenja**
 
 - Agent **ne sme** da menja fajlove van `project_root` foldera i nikad ne dira `.git`.
-- Svaki zadatak počinje sa svežim kontekstom — agent nema memoriju prethodnih zadataka (na GitHub-u vidi tekst issue-a i komentara koji ga je pokrenuo).
+- Svaki zadatak počinje sa svežim kontekstom: agent nema memoriju prethodnih zadataka (na GitHub-u vidi tekst issue-a i komentara koji ga je pokrenuo).
 - Agent radi najviše 20 koraka po zadatku.
 - PR-ovi iz forkova se ne mogu dopunjavati (agent push-uje samo u grane istog repoa).
 - Servis mora da radi na tvom računaru da bi agent reagovao na GitHub-u.
@@ -1003,13 +1003,13 @@ LOG_LEVEL=DEBUG
 
 ## **17. Slični proizvodi**
 
-Postoji nekoliko sličnih alata i platformi koji rešavaju isti problem — autonomno AI kodiranje. Svaki ima drugačiji pristup, nivo autonomije i okruženje u kome radi.
+Postoji nekoliko sličnih alata i platformi koji rešavaju isti problem: autonomno AI kodiranje. Svaki ima drugačiji pristup, nivo autonomije i okruženje u kome radi.
 
 ### Aider
 **Tip:** Open-source CLI alat
 **Repozitorijum:** [github.com/paul-gauthier/aider](https://github.com/paul-gauthier/aider)
 
-Aider je popularan terminal-first alat koji radi direktno sa Git repozitorijumom. Karakteriše ga git-native pristup — sve promene se commituju u malim, preglednim diff-ovima, što ga čini odličnim za refaktoring i code review petlje. Podržava GPT-4, Claude i druge modele putem API ključa.
+Aider je popularan terminal-first alat koji radi direktno sa Git repozitorijumom. Karakteriše ga git-native pristup: sve promene se commituju u malim, preglednim diff-ovima, što ga čini odličnim za refaktoring i code review petlje. Podržava GPT-4, Claude i druge modele putem API ključa.
 
 **Sličnosti sa ovim projektom:** LLM pozivi sa alatima za čitanje/pisanje fajlova, rad nad project root-om, git-orijentisan tok.
 **Razlike:** nema automatsku procenu vrste zahteva ni GitHub servis koji reaguje na issue-e.
@@ -1020,7 +1020,7 @@ Aider je popularan terminal-first alat koji radi direktno sa Git repozitorijumom
 **Tip:** Open-source platforma, SaaS i self-hosted opcija
 **Repozitorijum:** [github.com/All-Hands-AI/OpenHands](https://github.com/All-Hands-AI/OpenHands)
 
-OpenHands je platforma koja se ponaša kao pravi developer — može da menja fajlove, izvršava shell komande, pretražuje web, poziva API-je i kreira kompleksne aplikacije od nule. Ima bogat interfejs sa chat panelom, VS Code integracijom, Jupyter notebook podrškom i terminalom. Podržava više LLM modela putem `litellm` biblioteke.
+OpenHands je platforma koja se ponaša kao pravi developer: može da menja fajlove, izvršava shell komande, pretražuje web, poziva API-je i kreira kompleksne aplikacije od nule. Ima bogat interfejs sa chat panelom, VS Code integracijom, Jupyter notebook podrškom i terminalom. Podržava više LLM modela putem `litellm` biblioteke.
 
 **Sličnosti sa ovim projektom:** isti koncept agenta sa alatima (`write_file`, `exec_command`), petlja do završetka zadatka, system prompt sa pravilima, `litellm`, rešavanje GitHub issue-a.
 **Razlike:** mnogo širi scope (web browsing, API pozivi), sandbox okruženje (Docker), kompleksniji UI.
