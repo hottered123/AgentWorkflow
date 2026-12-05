@@ -1,59 +1,49 @@
 from typing import Optional
+
+from .classifier import TaskClassifier, TaskType
 from .coding import CodingAgent
 from .conversational import ConversationalAgent
+from .prompts import get_task_instructions
 
 
 class AgentRouter:
-    """Routes user input to appropriate agent."""
+    """Routes user input to the right agent. The model decides the type of request - no keywords."""
 
     def __init__(self, project_root: Optional[str] = None):
         """
-        Initialize agent router.
-
         Args:
-            project_root: Optional project root for coding agent
+            project_root: Optional project folder for the coding agent
         """
+        self.classifier = TaskClassifier()
         self.conversational_agent = ConversationalAgent()
         self.coding_agent = CodingAgent(project_root) if project_root else None
 
-    def _detect_intent(self, user_input: str) -> str:
-        """
-        Detect user intent.
-
-        Args:
-            user_input: User input
-
-        Returns:
-            Agent type: 'conversational' or 'coding'
-        """
-        coding_keywords = [
-            "create", "edit", "fix", "build", "implement", "refactor",
-            "debug", "code", "script", "function", "class", "module",
-        ]
-
-        user_input_lower = user_input.lower()
-
-        for keyword in coding_keywords:
-            if keyword in user_input_lower:
-                return "coding"
-
-        return "conversational"
-
     def route(self, user_input: str) -> str:
         """
-        Route user input to appropriate agent.
+        Classify the request and hand it to the right agent.
 
-        Args:
-            user_input: User input
-
-        Returns:
-            Agent response
+        chat               -> ConversationalAgent
+        question/bug/feature -> CodingAgent with instructions for that type
         """
-        intent = self._detect_intent(user_input)
+        task_type, _reason = self.classifier.classify(user_input, source="cli")
+        print(f"[{_LABELS[task_type]}]\n", flush=True)
 
-        if intent == "coding":
-            if not self.coding_agent:
-                return "Coding agent nije konfigurisan. Molim te podesi project_root."
-            return self.coding_agent.run(user_input)
-        else:
+        if task_type is TaskType.CHAT:
             return self.conversational_agent.run(user_input)
+
+        if not self.coding_agent:
+            if task_type is TaskType.QUESTION:
+                # no project to look at - answer from general knowledge
+                return self.conversational_agent.run(user_input)
+            return "Coding agent nije konfigurisan. Pokreni ponovo i unesi putanju do projekta."
+
+        task = f"{user_input}\n\n{get_task_instructions(task_type)}"
+        return self.coding_agent.run(task)
+
+
+_LABELS = {
+    TaskType.CHAT: "💬 ćaskanje",
+    TaskType.QUESTION: "❓ pitanje o projektu",
+    TaskType.BUG: "🐛 bug",
+    TaskType.FEATURE: "✨ feature",
+}

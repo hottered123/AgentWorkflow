@@ -104,11 +104,13 @@ AgenticWorkflow/
 │   ├── cli.py                   # CLI petlja (unos → router → agent)
 │   ├── config.py                # učitava .env (Kimi, GitHub, podešavanja servisa)
 │   ├── utils.py                 # pomoćne funkcije (project root, struktura foldera)
+│   ├── logging_config.py        # logovanje u konzolu i logs/agentic_workflow.log
 │   ├── agents/
 │   │   ├── base.py              # BaseAgent: pozivi Kimi modela preko LiteLLM, streaming
 │   │   ├── coding.py            # CodingAgent: petlja sa alatima
 │   │   ├── conversational.py    # ConversationalAgent: ćaskanje
-│   │   ├── router.py            # AgentRouter: bira agenta po ključnim rečima
+│   │   ├── router.py            # AgentRouter: šalje zahtev agentu prema proceni classifier-a
+│   │   ├── classifier.py        # TaskClassifier: pitanje / bug / feature
 │   │   ├── prompts.py           # system prompt za CodingAgent
 │   │   ├── schemas.py           # Pydantic modeli za streaming odgovore
 │   │   └── task_completion.py   # izveštaj o završenom zadatku
@@ -121,6 +123,7 @@ AgenticWorkflow/
 │       ├── client.py            # GitHub REST API
 │       └── git_ops.py           # clone, grana, commit, push
 ├── state/                       # stanje GitHub servisa (ne ide u git)
+├── logs/                        # agentic_workflow.log (ne ide u git)
 ├── .env                         # ključevi i podešavanja (ne ide u git)
 ├── .example.env                 # primer .env fajla
 └── requirements.txt
@@ -204,7 +207,14 @@ Agent: Odlično, hvala što pitaš! 😊 Spreman sam da ti pomognem
  
 **Fajl:** `agentic_workflow/agents/router.py`
  
-Odgovoran za rutiranje korisničkih upita ka odgovarajućem agentu (npr. `CodingAgent` ili drugi specijalizovani agenti u sistemu).
+Odgovoran za rutiranje korisničkih upita ka odgovarajućem agentu. **Ne koristi ključne reči**: svaki upit prvo proceni `TaskClassifier` (`agentic_workflow/agents/classifier.py`), Kimi model koji razume smisao zahteva na bilo kom jeziku:
+
+| Procena | Agent | Uputstva |
+|---|---|---|
+| 💬 ćaskanje | `ConversationalAgent` | slobodan odgovor |
+| ❓ pitanje o projektu | `CodingAgent` | čita i pokreće kod, ne menja fajlove, odgovor u rezimeu |
+| 🐛 bug | `CodingAgent` | reprodukuj → uzrok → minimalna popravka → regresioni test |
+| ✨ feature | `CodingAgent` | implementiraj i testiraj |
  
 ---
  
@@ -430,9 +440,9 @@ Multi-Agent System running!
 ```
 cli.py
   └── AgentRouter
-        ├── _detect_intent(user_input)
-        │     ├── sadrži coding keyword → CodingAgent
-        │     └── ne sadrži         → ConversationalAgent
+        ├── TaskClassifier.classify(user_input)   ← Kimi procenjuje vrstu zahteva
+        │     ├── chat                      → ConversationalAgent
+        │     └── question / bug / feature  → CodingAgent + uputstva za tu vrstu
         │
         ├── CodingAgent.run(task)
         │     ├── _initialize_messages()  ← učitava folder strukturu
@@ -451,7 +461,7 @@ cli.py
  
 ## Use Case 1 — ConversationalAgent
  
-**Trigger:** unos ne sadrži nijedan od coding keyword-a (`create`, `edit`, `fix`, `build`, `implement`, `refactor`, `debug`, `code`, `script`, `function`, `class`, `module`).
+**Trigger:** `TaskClassifier` proceni da je upit ćaskanje ili opšte pitanje koje ne zahteva kod projekta.
  
 **Primer sesije:**
  
@@ -471,7 +481,7 @@ S - Single Responsibility, O - Open/Closed...
  
 **Šta se dešava ispod haube:**
  
-1. `AgentRouter._detect_intent()` ne pronalazi coding keyword → vraća `"conversational"`
+1. `TaskClassifier.classify()` proceni upit kao `chat` → `AgentRouter` ga šalje `ConversationalAgent`-u
 2. Poziva se `ConversationalAgent.run(user_input)`
 3. LLM odgovara slobodnim tekstom, bez tool call-ova
 4. Odgovor se ispisuje direktno u konzoli
@@ -480,7 +490,7 @@ S - Single Responsibility, O - Open/Closed...
  
 ## Use Case 2 — CodingAgent
  
-**Trigger:** unos sadrži bar jedan od coding keyword-a.
+**Trigger:** `TaskClassifier` proceni da je upit pitanje o projektu, bug ili feature (na bilo kom jeziku, bez ključnih reči).
  
 **Primer sesije:**
  
@@ -511,7 +521,7 @@ Dodati error handling za slučaj kada fajl ne postoji ili ima pogrešan format.
  
 **Šta se dešava ispod haube:**
  
-1. `AgentRouter._detect_intent()` pronalazi keyword `"create"` → vraća `"coding"`
+1. `TaskClassifier.classify()` proceni upit kao `feature` → `AgentRouter` ga šalje `CodingAgent`-u sa uputstvima za feature
 2. `CodingAgent._initialize_messages()` učitava folder strukturu projekta via `get_folder_structure()`
 3. Startuje LLM loop (max 20 iteracija):
    - LLM poziva `write_file` → kreira/menja fajl na disku
@@ -562,7 +572,7 @@ Servis prati GitHub repoe i kada u issue-u ili komentaru napišeš `/agent ...` 
 | `AGENT_LABEL` | `agent` | label koji takođe pokreće agenta |
 | `AGENT_ALLOWED_USERS` | `hottered123` | ko sme da pokrene agenta |
 | `AGENT_POLL_SECONDS` | `30` | koliko često se proverava GitHub |
-| `AGENT_ALLOWED_COMMANDS` | `python,pytest,...` | komande koje agent sme da pokrene |
+| `AGENT_ALLOWED_COMMANDS` | (prazno) | opciono: dozvoljene komande; prazno = sve komande dozvoljene |
 
 **Pokretanje:**
 
@@ -570,7 +580,33 @@ Servis prati GitHub repoe i kada u issue-u ili komentaru napišeš `/agent ...` 
 python -m agentic_workflow.github
 ```
 
+**Vrste zadataka:** pre rada agent odredi vrstu zahteva (Kimi klasifikacija; GitHub label `question`, `bug` ili `enhancement` ima prednost):
+
+| Vrsta | Šta agent radi | Grana / commit / PR |
+|---|---|---|
+| ❓ pitanje | čita kod (i po potrebi ga pokreće) i odgovara komentarom | ništa se ne menja u repou |
+| 🐛 bug | reprodukuje grešku, nađe uzrok, popravi, doda regresioni test | `fix/issue-N-naslov`, `fix: ...`, PR `🐛 fix: ...` |
+| ✨ feature | implementira i testira | `feature/issue-N-naslov`, `feat: ...`, PR `✨ feat: ...` |
+
 **Upotreba:** otvori issue u nekom od praćenih repoa, npr. `/agent Napravi hello.py koji ispisuje "Zdravo"`. Za 1–3 minuta dobijaš PR i komentar sa rezimeom. Komentar `/agent ...` na PR-u koji je agent napravio dodaje izmene u isti PR.
+
+---
+
+## Logovanje
+
+Ceo sistem koristi Python `logging` (`agentic_workflow/logging_config.py`). Zapisi idu:
+
+- u **konzolu**, kratko: `[13:40:51] Task type: bug (by model: ...) | source=cli | request='...'`
+- u **`logs/agentic_workflow.log`**, sa datumom, nivoom i modulom (rotira se na 5 MB, čuva se 5 starih fajlova)
+
+Za svaki zahtev se loguje procena classifier-a: vrsta (`chat` / `question` / `bug` / `feature`), ko je odlučio (`model`, `label` ili `fallback`), obrazloženje, izvor (`cli` ili `owner/repo#issue-N`) i početak zahteva. Na DEBUG nivou (samo u fajlu) upisuje se i sirov odgovor modela.
+
+Sve procene:
+```powershell
+Select-String "Task type:" logsgentic_workflow.log
+```
+
+Nivo za konzolu se menja u `.env`: `LOG_LEVEL=DEBUG` (podrazumevano `INFO`).
 
 ---
 

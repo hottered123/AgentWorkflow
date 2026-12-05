@@ -32,11 +32,24 @@ TOOL_DEFINITIONS = [
         "type": "function",
         "function": {
             "name": "exec_command",
-            "description": "Execute a shell command, but if a user asks to write something into file do not use this tool for that",
+            "description": (
+                "Run a shell command in the project folder and get back its stdout, stderr and returncode. "
+                "Use it to run, test and inspect the application (python app.py, pytest, npm test, ...). "
+                "Commands run inside the project's Python virtual environment, so 'pip install X' installs "
+                "into that venv, never into the system Python. Do not use this tool to write files - use write_file."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "command": {"type": "string"}
+                    "command": {"type": "string", "description": "The shell command to run"},
+                    "input": {
+                        "type": "string",
+                        "description": "Optional text sent to the program's stdin, e.g. '2\\n3\\n' to answer two input() prompts"
+                    },
+                    "timeout": {
+                        "type": "integer",
+                        "description": "Optional timeout in seconds (default 300, max 1800). Use a short timeout for servers or programs that never exit."
+                    }
                 },
                 "required": ["command"]
             }

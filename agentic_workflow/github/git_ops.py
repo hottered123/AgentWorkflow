@@ -8,7 +8,7 @@ from typing import List
 
 # Files the agent may generate while running code/tests that should never be committed
 DEFAULT_EXCLUDES = [
-    "__pycache__/", "*.pyc", ".pytest_cache/", "node_modules/", "venv/", ".venv/", ".env",
+    "__pycache__/", "*.pyc", ".pytest_cache/", "node_modules/", "venv/", ".venv/", ".env", ".agent_tmp/",
 ]
 
 

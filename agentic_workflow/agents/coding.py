@@ -1,4 +1,5 @@
 import json
+import logging
 from .base import BaseAgent
 from .task_completion import TaskCompletion
 from ..tools.definitions import TOOL_DEFINITIONS
@@ -17,6 +18,7 @@ class CodingAgent(BaseAgent):
         model: str = LLM_MODEL,
         interactive: bool = True,
         allowed_commands: Optional[List[str]] = None,
+        venv_dir: Optional[str] = None,
     ):
         """
         Initialize the coding agent.
@@ -25,11 +27,12 @@ class CodingAgent(BaseAgent):
             project_root: Root directory of the project
             model: LLM model to use
             interactive: Ask the user before running commands (False = use allowed_commands)
-            allowed_commands: Command prefixes allowed in non-interactive mode
+            allowed_commands: Optional command prefixes (empty = any command allowed)
+            venv_dir: Python virtualenv for commands (default: the project's .venv)
         """
         super().__init__(model)
         self.project_root = project_root
-        self.project_tools = ProjectTools(project_root, interactive, allowed_commands)
+        self.project_tools = ProjectTools(project_root, interactive, allowed_commands, venv_dir)
         self.task_completion: Optional[TaskCompletion] = None
 
     def _get_system_prompt(self) -> str:
@@ -213,5 +216,5 @@ PROJECT STRUCTURE:
             
         except Exception as e:
             error_msg = f"Error in coding agent: {str(e)}"
-            print(error_msg)
+            logging.getLogger(__name__).exception(error_msg)
             return error_msg

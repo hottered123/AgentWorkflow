@@ -30,8 +30,10 @@ AGENT_TRIGGER = os.getenv("AGENT_TRIGGER", "/agent")    # keyword in issue/comme
 AGENT_LABEL = os.getenv("AGENT_LABEL", "agent")         # label that also triggers the agent
 AGENT_ALLOWED_USERS = _list("AGENT_ALLOWED_USERS")      # who may trigger the agent
 AGENT_POLL_SECONDS = int(os.getenv("AGENT_POLL_SECONDS", "30"))
-AGENT_ALLOWED_COMMANDS = _list(
-    "AGENT_ALLOWED_COMMANDS",
-    "python,py,pytest,pip install,npm test,npm install,npm run,node",
-)
+# Optional allowlist of command prefixes. Empty (default) = the agent may run any command.
+AGENT_ALLOWED_COMMANDS = _list("AGENT_ALLOWED_COMMANDS")
 AGENT_STATE_FILE = REPO_ROOT / "state" / "github_state.json"
+
+# --- Logging ---
+LOG_DIR = REPO_ROOT / "logs"                            # logs/agentic_workflow.log
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()      # console level; the file always gets DEBUG

@@ -1,11 +1,15 @@
+import logging
+import os
 import subprocess
+import venv
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
-# Characters that let one "allowed" command chain or redirect into another one
-SHELL_METACHARACTERS = ["&", "|", ";", ">", "<", "`", "$(", "\n", "\r"]
+logger = logging.getLogger(__name__)
+
 MAX_OUTPUT_CHARS = 20_000
-COMMAND_TIMEOUT_SECONDS = 300
+DEFAULT_TIMEOUT_SECONDS = 300
+MAX_TIMEOUT_SECONDS = 1800
 
 
 class ProjectTools:
@@ -16,18 +20,22 @@ class ProjectTools:
         project_root: Path,
         interactive: bool = True,
         allowed_commands: Optional[List[str]] = None,
+        venv_dir: Optional[Path] = None,
     ):
         """
         Args:
-            project_root: Folder the agent is allowed to work in
-            interactive: True = ask the user (y/n) before each command.
-                         False = run only commands from allowed_commands, never ask.
-            allowed_commands: Command prefixes allowed in non-interactive mode
+            project_root: Folder the agent works in (commands run here)
+            interactive: True = ask the user (y/n) before each command
+            allowed_commands: Optional command prefixes; if empty, any command may run
+            venv_dir: Python virtual environment used for every command. Default: an existing
+                      .venv/ or venv/ in the project, otherwise .venv/ is created on first use.
         """
         self.project_root = Path(project_root).resolve()
         self.interactive = interactive
         self.allowed_commands = allowed_commands or []
+        self.venv_dir = Path(venv_dir).resolve() if venv_dir else self._find_project_venv()
 
+    # ------------------------------------------------------------------ files
     def _validate_path(self, path: str) -> Path:
         """Ensures path is within project root."""
         file_path = (self.project_root / path).resolve()
@@ -56,6 +64,31 @@ class ProjectTools:
         with open(file_path, "r", encoding="utf-8") as f:
             return f.read()
 
+    # ------------------------------------------------------------------ virtualenv
+    def _find_project_venv(self) -> Path:
+        for name in (".venv", "venv"):
+            candidate = self.project_root / name
+            if (candidate / "pyvenv.cfg").exists():
+                return candidate
+        return self.project_root / ".venv"
+
+    def _ensure_venv(self) -> None:
+        if not (self.venv_dir / "pyvenv.cfg").exists():
+            logger.info("  [venv] creating %s", self.venv_dir)
+            venv.create(self.venv_dir, with_pip=True)
+
+    def _command_env(self) -> Dict[str, str]:
+        """Environment where `python`, `pip`, `pytest`... resolve to the virtualenv."""
+        bin_dir = self.venv_dir / ("Scripts" if os.name == "nt" else "bin")
+        env = os.environ.copy()
+        env.pop("PYTHONHOME", None)
+        env["VIRTUAL_ENV"] = str(self.venv_dir)
+        env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
+        env["PYTHONIOENCODING"] = "utf-8"
+        env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+        return env
+
+    # ------------------------------------------------------------------ commands
     @staticmethod
     def confirm_command(command: str) -> bool:
         """Ask the user to confirm before running a shell command."""
@@ -70,44 +103,83 @@ class ProjectTools:
                 print("Please enter 'y' or 'n'.")
 
     def _is_command_allowed(self, command: str) -> Optional[str]:
-        """Return None if allowed, otherwise the reason it is rejected."""
-        if any(ch in command for ch in SHELL_METACHARACTERS):
-            return "Command chaining, pipes and redirects (&, |, ;, >, <, `, $()) are not allowed."
+        """Optional allowlist (AGENT_ALLOWED_COMMANDS). Returns None if allowed, else the reason."""
+        if not self.allowed_commands:
+            return None
         cmd = command.strip()
         for prefix in self.allowed_commands:
             if cmd == prefix or cmd.startswith(prefix + " "):
                 return None
         return f"Command not in allowed list. Allowed command prefixes: {', '.join(self.allowed_commands)}"
 
-    def exec_command(self, command: str) -> Dict[str, Any]:
-        """Execute a shell command and return results."""
+    def exec_command(self, command: str, input: Optional[str] = None,
+                     timeout: Optional[int] = None) -> Dict[str, Any]:
+        """
+        Run a shell command in the project folder, inside the project's virtualenv.
+
+        Args:
+            command: Shell command (python, pip, pytest, node, npm, dir, ...)
+            input: Text sent to the program's stdin (e.g. answers to input() prompts)
+            timeout: Seconds before the command is killed (default 300, max 1800)
+        """
         if self.interactive:
             if not self.confirm_command(command):
                 return {"stdout": "", "stderr": "Command execution cancelled by user.", "returncode": -1}
         else:
             reason = self._is_command_allowed(command)
             if reason:
-                print(f"  [blocked] {command} -> {reason}", flush=True)
+                logger.warning("  [blocked] %s -> %s", command, reason)
                 return {"stdout": "", "stderr": f"Command rejected: {reason}", "returncode": -1}
-            print(f"  [exec] {command}", flush=True)
+            logger.info("  [exec] %s", command)
 
+        self._ensure_venv()
+        timeout = min(int(timeout or DEFAULT_TIMEOUT_SECONDS), MAX_TIMEOUT_SECONDS)
+
+        proc = subprocess.Popen(
+            command,
+            shell=True,
+            stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=self.project_root,
+            env=self._command_env(),
+            # own process group, so on timeout the whole tree (shell + children) can be killed
+            start_new_session=(os.name != "nt"),
+            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
+        )
         try:
-            result = subprocess.run(
-                command,
-                shell=True,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                stdin=subprocess.DEVNULL,
-                timeout=COMMAND_TIMEOUT_SECONDS,
-                cwd=self.project_root,
-            )
+            stdout, stderr = proc.communicate(input=input, timeout=timeout)
         except subprocess.TimeoutExpired:
-            return {"stdout": "", "stderr": f"Command timed out after {COMMAND_TIMEOUT_SECONDS}s.", "returncode": -1}
+            logger.warning("  [timeout] %s killed after %ss", command, timeout)
+            _kill_process_tree(proc)
+            stdout, stderr = proc.communicate()
+            return {
+                "stdout": (stdout or "")[-MAX_OUTPUT_CHARS:],
+                "stderr": (stderr or "")[-MAX_OUTPUT_CHARS:] + f"\n[Command killed after {timeout}s timeout]",
+                "returncode": -1,
+                "timed_out": True,
+            }
 
+        logger.debug("  [exit %s] %s", proc.returncode, command)
         return {
-            "stdout": result.stdout[-MAX_OUTPUT_CHARS:],
-            "stderr": result.stderr[-MAX_OUTPUT_CHARS:],
-            "returncode": result.returncode,
+            "stdout": stdout[-MAX_OUTPUT_CHARS:],
+            "stderr": stderr[-MAX_OUTPUT_CHARS:],
+            "returncode": proc.returncode,
         }
+
+
+def _kill_process_tree(proc: subprocess.Popen) -> None:
+    """Kill a shell process together with everything it started."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        import signal
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    proc.kill()
