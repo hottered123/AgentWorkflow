@@ -9,7 +9,7 @@ in a new issue or comment, or adds the "agent" label to an issue, the service:
   4. commits, pushes and opens a PR (or pushes to the existing PR branch for PR comments)
   5. comments the result back on the issue
 
-Run:  python src/github_service.py
+Run:  python -m agentic_workflow.github
 """
 import json
 import re
@@ -22,10 +22,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-import config
-from coding_agent import CodingAgent
-from git_ops import GitRepo, remove_dir
-from github_client import GitHubClient, GitHubError
+from .. import config
+from ..agents.coding import CodingAgent
+from .git_ops import GitRepo, remove_dir
+from .client import GitHubClient, GitHubError
 
 # Hidden marker in everything the agent posts, so it never reacts to its own comments
 MARKER = "<!-- coding-agent -->"
@@ -284,31 +284,76 @@ class AgentService:
                 log(f"  (could not delete temp folder {workdir}: {e})")
 
     # ------------------------------------------------------------------ main loop
+    def _resolve_repos(self) -> List[str]:
+        """Expand entries like "owner/*" into all of that owner's repos."""
+        repos: List[str] = []
+        for entry in config.AGENT_REPOS:
+            if entry.endswith("/*"):
+                repos += self.gh.list_owner_repos(entry[:-2])
+            else:
+                repos.append(entry)
+        return sorted(set(repos))
+
+    def _refresh_repos(self) -> None:
+        try:
+            found = self._resolve_repos()
+        except GitHubError as e:
+            log(f"Could not list repositories: {e}")
+            return
+        for repo in found:
+            if repo in self.repos or repo in self.no_access:
+                continue
+            try:
+                # Creating the label doubles as a check that the token can write to the repo
+                self.gh.ensure_label(repo, config.AGENT_LABEL)
+                self.repos.append(repo)
+                log(f"Watching {repo}")
+            except GitHubError as e:
+                self.no_access.add(repo)
+                log(f"Skipping {repo}: token has no write access "
+                    f"(add it under the token's Repository access). [{str(e)[:80]}]")
+        self.repos = [r for r in self.repos if r in found]
+        self.last_refresh = time.time()
+
+    def _respect_rate_limit(self) -> None:
+        remaining, reset = self.gh.rate_remaining, self.gh.rate_reset
+        if remaining is not None and remaining < 100 and reset:
+            wait = max(0, reset - time.time()) + 5
+            log(f"GitHub API limit almost used up ({remaining} left) - pausing {int(wait)}s")
+            time.sleep(wait)
+
     def run_forever(self) -> None:
-        log(f"Logged in as {self.me['login']}. Watching: {', '.join(config.AGENT_REPOS)}")
+        log(f"Logged in as {self.me['login']}. Repo config: {', '.join(config.AGENT_REPOS)}")
         log(f"Trigger: '{config.AGENT_TRIGGER}' in issue/comment or label '{config.AGENT_LABEL}'. "
             f"Allowed users: {', '.join(sorted(self.allowed_users))}")
         log(f"Ignoring everything before {self.state.started_at}. Polling every {config.AGENT_POLL_SECONDS}s. Ctrl+C to stop.")
 
-        for repo in config.AGENT_REPOS:
-            try:
-                self.gh.ensure_label(repo, config.AGENT_LABEL)
-            except GitHubError as e:
-                log(f"(could not create label in {repo}: {e})")
+        self.repos: List[str] = []
+        self.no_access: set = set()
+        self._refresh_repos()
+        if len(self.repos) > 20 and config.AGENT_POLL_SECONDS < 60:
+            log(f"Note: {len(self.repos)} repos - consider AGENT_POLL_SECONDS=60 to stay within GitHub's API limit.")
 
         while True:
-            for repo in config.AGENT_REPOS:
+            if time.time() - self.last_refresh > config.AGENT_REPO_REFRESH_SECONDS:
+                self._refresh_repos()
+            for repo in list(self.repos):
                 try:
                     for task in self.find_tasks(repo):
                         self.handle(task)
                 except Exception as e:
                     log(f"Error while polling {repo}: {e}")
+                self._respect_rate_limit()
             time.sleep(config.AGENT_POLL_SECONDS)
 
 
-if __name__ == "__main__":
+def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         AgentService().run_forever()
     except KeyboardInterrupt:
         log("Stopped.")
+
+
+if __name__ == "__main__":
+    main()

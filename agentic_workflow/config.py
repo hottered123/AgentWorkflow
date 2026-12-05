@@ -24,7 +24,8 @@ if not LLM_API_KEY:
 
 # --- GitHub service (used only by github_service.py) ---
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
-AGENT_REPOS = _list("AGENT_REPOS")                      # e.g. "owner/repo,owner/other"
+AGENT_REPOS = _list("AGENT_REPOS")                      # e.g. "owner/repo,owner/other" or "owner/*"
+AGENT_REPO_REFRESH_SECONDS = int(os.getenv("AGENT_REPO_REFRESH_SECONDS", "600"))  # re-scan "owner/*" for new repos
 AGENT_TRIGGER = os.getenv("AGENT_TRIGGER", "/agent")    # keyword in issue/comment text
 AGENT_LABEL = os.getenv("AGENT_LABEL", "agent")         # label that also triggers the agent
 AGENT_ALLOWED_USERS = _list("AGENT_ALLOWED_USERS")      # who may trigger the agent

@@ -1,12 +1,12 @@
 import json
-from base_agent import BaseAgent
-from task_completion import TaskCompletion
-from tools import tools
-from project_tools import ProjectTools
-from coding_agnet_system_prompt import get_system_prompt
-from utils import get_folder_structure
+from .base import BaseAgent
+from .task_completion import TaskCompletion
+from ..tools.definitions import TOOL_DEFINITIONS
+from ..tools.project_tools import ProjectTools
+from .prompts import get_coding_system_prompt
+from ..utils import get_folder_structure
 from typing import Any, Dict, List, Optional
-from config import LLM_MODEL
+from ..config import LLM_MODEL
 
 class CodingAgent(BaseAgent):
     """AI coding agent that executes tasks on a project."""
@@ -34,7 +34,7 @@ class CodingAgent(BaseAgent):
 
     def _get_system_prompt(self) -> str:
         """Get system prompt for coding agent."""
-        base_prompt = get_system_prompt(project_root=self.project_root)
+        base_prompt = get_coding_system_prompt(project_root=self.project_root)
         
         completion_instruction = """
 IMPORTANT: When you completely finish the task, you MUST call the 'complete_task' tool with a detailed summary:
@@ -178,7 +178,7 @@ PROJECT STRUCTURE:
                 iteration += 1
                 
                 try:
-                    message = self._get_completion(tools=tools)
+                    message = self._get_completion(tools=TOOL_DEFINITIONS)
                 except Exception as e:
                     return f"Error getting completion: {str(e)}"
 

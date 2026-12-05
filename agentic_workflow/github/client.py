@@ -27,8 +27,14 @@ class GitHubClient:
                       status_forcelist=[502, 503, 504], raise_on_status=False)
         self.session.mount("https://", HTTPAdapter(max_retries=retry))
 
+        self.rate_remaining: Optional[int] = None
+        self.rate_reset: Optional[int] = None
+
     def _request(self, method: str, path: str, **kwargs) -> Any:
         resp = self.session.request(method, f"{API}{path}", timeout=30, **kwargs)
+        if "x-ratelimit-remaining" in resp.headers:
+            self.rate_remaining = int(resp.headers["x-ratelimit-remaining"])
+            self.rate_reset = int(resp.headers.get("x-ratelimit-reset", "0"))
         if resp.status_code >= 400:
             raise GitHubError(f"{method} {path} -> HTTP {resp.status_code}: {resp.text[:300]}")
         return resp.json() if resp.content else None
@@ -48,6 +54,17 @@ class GitHubClient:
 
     def get_repo(self, repo: str) -> Dict:
         return self._request("GET", f"/repos/{repo}")
+
+    def list_owner_repos(self, owner: str) -> List[str]:
+        """All active repos of `owner` that the user can push to and that have issues enabled."""
+        repos = self._paginate("/user/repos", {"affiliation": "owner,collaborator,organization_member"})
+        return sorted(
+            r["full_name"] for r in repos
+            if r["owner"]["login"].lower() == owner.lower()
+            and not r.get("archived") and not r.get("disabled")
+            and r.get("has_issues", True)
+            and r.get("permissions", {}).get("push")
+        )
 
     # --- issues & comments ---
     def list_issues_since(self, repo: str, since: str) -> List[Dict]:

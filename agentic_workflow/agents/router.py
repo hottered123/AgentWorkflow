@@ -1,6 +1,6 @@
 from typing import Optional
-from coding_agent import CodingAgent
-from conversation_agent import ConversationalAgent
+from .coding import CodingAgent
+from .conversational import ConversationalAgent
 
 
 class AgentRouter:

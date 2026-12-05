@@ -1,4 +1,4 @@
-def get_system_prompt(project_root: str) -> str:
+def get_coding_system_prompt(project_root: str) -> str:
     return f"""You are a controlled autonomous coding agent.
 
 You have access to the following tools:

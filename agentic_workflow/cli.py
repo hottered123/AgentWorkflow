@@ -1,7 +1,7 @@
 import sys
-import config  # loads .env and validates Kimi settings
-from router_agent import AgentRouter
-from utils import get_valid_project_root
+from . import config  # noqa: F401  (loads .env and validates Kimi settings)
+from .agents.router import AgentRouter
+from .utils import get_valid_project_root
 
 def main() -> None:
     """Main entry point for the multi-agent system."""

@@ -1,4 +1,4 @@
-tools = [
+TOOL_DEFINITIONS = [
     {
         "type": "function",
         "function": {

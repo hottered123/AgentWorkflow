@@ -95,10 +95,41 @@ Ovaj projekat implementira **multi-agentni sistem** koji omogućava autonomno iz
 3. Izvršava potrebne operacije (čitanje/pisanje fajlova, komande u terminalu)
 4. Vraća detaljan izveštaj o izvršenom zadatku
 
+## Struktura projekta
+
+```
+AgenticWorkflow/
+├── agentic_workflow/            # Python paket sa celim sistemom
+│   ├── __main__.py              # python -m agentic_workflow  → interaktivni CLI
+│   ├── cli.py                   # CLI petlja (unos → router → agent)
+│   ├── config.py                # učitava .env (Kimi, GitHub, podešavanja servisa)
+│   ├── utils.py                 # pomoćne funkcije (project root, struktura foldera)
+│   ├── agents/
+│   │   ├── base.py              # BaseAgent: pozivi Kimi modela preko LiteLLM, streaming
+│   │   ├── coding.py            # CodingAgent: petlja sa alatima
+│   │   ├── conversational.py    # ConversationalAgent: ćaskanje
+│   │   ├── router.py            # AgentRouter: bira agenta po ključnim rečima
+│   │   ├── prompts.py           # system prompt za CodingAgent
+│   │   ├── schemas.py           # Pydantic modeli za streaming odgovore
+│   │   └── task_completion.py   # izveštaj o završenom zadatku
+│   ├── tools/
+│   │   ├── definitions.py       # JSON šeme alata koje dobija LLM
+│   │   └── project_tools.py     # izvršavanje alata (fajlovi, komande, zaštite)
+│   └── github/
+│       ├── __main__.py          # python -m agentic_workflow.github  → GitHub servis
+│       ├── service.py           # polling issue-a/komentara → agent → PR
+│       ├── client.py            # GitHub REST API
+│       └── git_ops.py           # clone, grana, commit, push
+├── state/                       # stanje GitHub servisa (ne ide u git)
+├── .env                         # ključevi i podešavanja (ne ide u git)
+├── .example.env                 # primer .env fajla
+└── requirements.txt
+```
+
 ## Arhitektura sistema
  
 ```
-main.py
+cli.py
   └── AgentRouter
         └── CodingAgent
               ├── ProjectTools  (write_file, read_file, exec_command)
@@ -113,7 +144,7 @@ ___
  
 ### CodingAgent
  
-**Fajl:** `coding_agent.py`
+**Fajl:** `agentic_workflow/agents/coding.py`
  
 Centralna komponenta sistema. Nasleđuje `BaseAgent` i odgovorna je za:
  
@@ -141,7 +172,7 @@ Centralna komponenta sistema. Nasleđuje `BaseAgent` i odgovorna je za:
  
 ### ConversationalAgent
  
-**Fajl:** `conversational_agent.py`
+**Fajl:** `agentic_workflow/agents/conversational.py`
  
 Lagan agent namenjen za slobodan razgovor sa korisnikom. Nasleđuje `BaseAgent` i ne koristi alate — jedina njegova svrha je da prirodno i prijateljski odgovori na korisnikovu poruku.
  
@@ -171,7 +202,7 @@ Agent: Odlično, hvala što pitaš! 😊 Spreman sam da ti pomognem
  
 ### AgentRouter
  
-**Fajl:** `router_agent.py`
+**Fajl:** `agentic_workflow/agents/router.py`
  
 Odgovoran za rutiranje korisničkih upita ka odgovarajućem agentu (npr. `CodingAgent` ili drugi specijalizovani agenti u sistemu).
  
@@ -179,7 +210,7 @@ Odgovoran za rutiranje korisničkih upita ka odgovarajućem agentu (npr. `Coding
  
 ### TaskCompletion
  
-**Fajl:** `task_completion.py`
+**Fajl:** `agentic_workflow/agents/task_completion.py`
  
 Data klasa koja čuva i formatira izveštaj o završenom zadatku.
  
@@ -219,7 +250,7 @@ Dodati unit testove za nove funkcije.
  
 ### Alati (Tools)
  
-**Fajl:** `tools.py`
+**Fajl:** `agentic_workflow/tools/definitions.py` (izvršavanje: `agentic_workflow/tools/project_tools.py`)
  
 Definicije alata koje LLM model može da pozove tokom izvršavanja zadatka.
  
@@ -270,7 +301,7 @@ Poziva se kada je zadatak **u potpunosti završen**. Bez ovog poziva, agent neć
  
 ### System Prompt
  
-**Fajl:** `coding_agent_system_prompt.py`
+**Fajl:** `agentic_workflow/agents/prompts.py`
  
 Definišu se osnovna pravila ponašanja agenta:
  
@@ -288,7 +319,7 @@ Definišu se osnovna pravila ponašanja agenta:
  
 #### Python
  
-Projekat zahteva **Python 3.9+**.
+Projekat zahteva **Python 3.12+**.
  
 Proveri instalaciju:
 ```bash
@@ -340,7 +371,7 @@ cd AgenticWorkflow
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-export OPENAI_API_KEY="sk-..."
+cp .example.env .env   # pa upiši svoje ključeve u .env
 ```
  
 **Windows (PowerShell):**
@@ -350,7 +381,7 @@ cd AgenticWorkflow
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-$env:OPENAI_API_KEY="sk-..."
+Copy-Item .example.env .env   # pa upiši svoje ključeve u .env
 ```
  
 > ⚠️ Na Windowsu, ako dobijete grešku `execution of scripts is disabled`, pokrenite sledeće u PowerShell-u kao administrator:
@@ -365,7 +396,7 @@ $env:OPENAI_API_KEY="sk-..."
 Nakon aktivacije virtualnog okruženja i instalacije zavisnosti, pokreni:
  
 ```bash
-python main.py
+python -m agentic_workflow
 ```
  
 Očekivan ispis:
@@ -397,7 +428,7 @@ Multi-Agent System running!
 ## Tok sistema
  
 ```
-main.py
+cli.py
   └── AgentRouter
         ├── _detect_intent(user_input)
         │     ├── sadrži coding keyword → CodingAgent
@@ -517,6 +548,32 @@ Razmotriti dodavanje integration testova za token refresh flow.
  
 ---
  
+## GitHub servis (issue → Pull Request)
+
+Servis prati GitHub repoe i kada u issue-u ili komentaru napišeš `/agent ...` (ili issue-u dodaš label `agent`), agent uradi zadatak u privremenom klonu repoa i otvori Pull Request.
+
+**Podešavanje (`.env`):**
+
+| Promenljiva | Primer | Opis |
+|---|---|---|
+| `GITHUB_TOKEN` | `github_pat_...` | fine-grained token: Contents, Issues, Pull requests = Read and write |
+| `AGENT_REPOS` | `hottered123/*` | `owner/*` = svi repoi tog vlasnika, ili lista `owner/a,owner/b` |
+| `AGENT_TRIGGER` | `/agent` | ključna reč u issue-u ili komentaru |
+| `AGENT_LABEL` | `agent` | label koji takođe pokreće agenta |
+| `AGENT_ALLOWED_USERS` | `hottered123` | ko sme da pokrene agenta |
+| `AGENT_POLL_SECONDS` | `30` | koliko često se proverava GitHub |
+| `AGENT_ALLOWED_COMMANDS` | `python,pytest,...` | komande koje agent sme da pokrene |
+
+**Pokretanje:**
+
+```bash
+python -m agentic_workflow.github
+```
+
+**Upotreba:** otvori issue u nekom od praćenih repoa, npr. `/agent Napravi hello.py koji ispisuje "Zdravo"`. Za 1–3 minuta dobijaš PR i komentar sa rezimeom. Komentar `/agent ...` na PR-u koji je agent napravio dodaje izmene u isti PR.
+
+---
+
 ## Izlaz iz sesije
  
 ```

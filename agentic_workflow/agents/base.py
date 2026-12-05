@@ -1,8 +1,8 @@
 import litellm
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
-from models import StreamedMessage, ToolCall
-from config import LLM_API_BASE, LLM_API_KEY, LLM_MODEL
+from .schemas import StreamedMessage, ToolCall
+from ..config import LLM_API_BASE, LLM_API_KEY, LLM_MODEL
 
 class BaseAgent(ABC):
     """Base class for all agents."""
