@@ -128,9 +128,6 @@ U oba režima sistem automatski:
 4. **Proveri svoj rad**: pokrene kod i testove i pročita rezultat.
 5. **Vrati detaljan izveštaj**: šta je urađeno, koji fajlovi su menjani, koje komande su pokrenute.
 
-> **[SCREENSHOT: pregled oba režima]** Levo terminal sa CLI sesijom, desno GitHub PR koji je agent otvorio.
-> Fajl: `docs/screenshots/01-pregled.png`
-<!-- Zameni blok iznad sa: ![Pregled](docs/screenshots/01-pregled.png) -->
 
 ---
 
@@ -970,10 +967,6 @@ Select-String "Task type:" logs\agentic_workflow.log
 # više detalja u konzoli (u .env)
 LOG_LEVEL=DEBUG
 ```
-
-> **[SCREENSHOT: log fajl]** `logs/agentic_workflow.log` sa nekoliko procena.
-> Fajl: `docs/screenshots/30-log-file.png`
-<!-- Zameni blok iznad sa: ![Log](docs/screenshots/30-log-file.png) -->
 
 ---
 
