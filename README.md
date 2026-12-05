@@ -625,10 +625,6 @@ Ti:
 
 Ako putanja ne postoji ili nije folder, sistem traži ponovni unos. Pre svake komande agent pita za dozvolu: `Are you sure you want to run ...? (y/n)`.
 
-> 📸 **[SCREENSHOT — pokretanje CLI-ja]** Terminal posle pokretanja i unosa putanje.
-> Fajl: `docs/screenshots/11-cli-start.png`
-<!-- Zameni blok iznad sa: ![CLI start](docs/screenshots/11-cli-start.png) -->
-
 ### Tok sistema (CLI)
 
 ```
@@ -698,9 +694,6 @@ end-to-end with real input.
 2. Agent piše fajlove (`write_file`), pravi testove i pokreće ih (`exec_command`)
 3. Na kraju poziva `complete_task` i vraća izveštaj
 
-> 📸 **[SCREENSHOT — CLI feature]** Fajl: `docs/screenshots/13-cli-feature.png`
-<!-- Zameni blok iznad sa: ![CLI feature](docs/screenshots/13-cli-feature.png) -->
-
 ---
 
 ### Use Case 3 — ❓ Pitanje o projektu
@@ -720,9 +713,6 @@ ispisuje se `Zdravo, !` ...
 ```
 
 Agent **ne menja nijedan fajl** — samo čita, po potrebi pokreće kod i odgovara.
-
-> 📸 **[SCREENSHOT — CLI pitanje]** Fajl: `docs/screenshots/14-cli-question.png`
-<!-- Zameni blok iznad sa: ![CLI pitanje](docs/screenshots/14-cli-question.png) -->
 
 ---
 
@@ -746,9 +736,6 @@ existing test even asserted the buggy output.
 FIX: return 'Zdravo, neznanče!' for empty/whitespace names; fixed the test
 and added regression tests. All tests pass.
 ```
-
-> 📸 **[SCREENSHOT — CLI bug]** Fajl: `docs/screenshots/15-cli-bug.png`
-<!-- Zameni blok iznad sa: ![CLI bug](docs/screenshots/15-cli-bug.png) -->
 
 ---
 
@@ -787,10 +774,6 @@ Očekivan ispis:
 ```
 
 Servis radi dok je prozor otvoren; zaustavlja se sa **Ctrl+C**. Može da radi **samo jedan** servis u isto vreme — drugi pokušaj odbija uz poruku `Servis već radi (PID ...)`.
-
-> 📸 **[SCREENSHOT — pokrenut servis]** Terminal sa servisom koji prati repoe.
-> Fajl: `docs/screenshots/20-service-start.png`
-<!-- Zameni blok iznad sa: ![Servis](docs/screenshots/20-service-start.png) -->
 
 ---
 
@@ -883,10 +866,6 @@ na svakih 30s, za svaki praćeni repo:
 > Fajl: `docs/screenshots/22-eyes-reaction.png`
 <!-- Zameni blok iznad sa: ![Reakcija](docs/screenshots/22-eyes-reaction.png) -->
 
-> 📸 **[SCREENSHOT — log servisa tokom rada]** Terminal: `Task ...`, `Task type: ...`, `[exec] ...`, `Opened PR ...`.
-> Fajl: `docs/screenshots/23-service-log.png`
-<!-- Zameni blok iznad sa: ![Log servisa](docs/screenshots/23-service-log.png) -->
-
 ---
 
 ### Use Case 5 — ❓ Pitanje na GitHub-u
@@ -914,10 +893,6 @@ Body:  /agent Kad pozovem divide(5, 0) program se sruši sa ZeroDivisionError.
 
 Rezultat: grana `fix/issue-N-deljenje-nulom-rusi-program`, PR **„🐛 fix: Deljenje nulom ruši program“** sa opisom buga, uzroka, popravke i načina provere, i komentar sa linkom na issue-u.
 
-> 📸 **[SCREENSHOT — bug PR]** PR „🐛 fix: ...“ (opis + tab *Files changed*).
-> Fajl: `docs/screenshots/25-github-bug-pr.png`
-<!-- Zameni blok iznad sa: ![Bug PR](docs/screenshots/25-github-bug-pr.png) -->
-
 ---
 
 ### Use Case 7 — ✨ Feature na GitHub-u
@@ -931,10 +906,6 @@ Body:  /agent Napravi calculator.py sa funkcijama add, subtract, multiply i divi
 
 Rezultat (pravi test): za ~40 sekundi grana `feature/issue-N-napravi-kalkulator`, PR **„✨ feat: Napravi kalkulator“** sa `calculator.py` i `test_calculator.py` (22 testa, svi prolaze) i komentar sa rezimeom.
 
-> 📸 **[SCREENSHOT — feature PR]** PR „✨ feat: ...“ i komentar agenta na issue-u.
-> Fajl: `docs/screenshots/26-github-feature-pr.png`
-<!-- Zameni blok iznad sa: ![Feature PR](docs/screenshots/26-github-feature-pr.png) -->
-
 ---
 
 ### Use Case 8 — 🔁 Izmena u postojećem PR-u
@@ -947,9 +918,6 @@ U PR-u koji je agent napravio napiši komentar:
 
 Rezultat: novi commit u **isti PR** i komentar „Dodao sam izmene u ovaj PR“.
 
-> 📸 **[SCREENSHOT — dopuna PR-a]** PR sa komentarom `/agent ...` i novim commit-om agenta.
-> Fajl: `docs/screenshots/27-github-pr-followup.png`
-<!-- Zameni blok iznad sa: ![Dopuna PR-a](docs/screenshots/27-github-pr-followup.png) -->
 
 ---
 
